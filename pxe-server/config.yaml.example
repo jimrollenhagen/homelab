@@ -1,0 +1,6 @@
+cluster_domain: "k3s.local"
+cluster_token: "your-secret-token-here"
+kernel_path: "/path/to/flatcar_production_pxe.vmlinuz"
+initrd_path: "/path/to/flatcar_production_pxe_image.cpio.gz"
+server_address: "10.0.0.100:8080"
+database_path: "nodes.db"
