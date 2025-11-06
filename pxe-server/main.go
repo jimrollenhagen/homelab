@@ -211,6 +211,7 @@ boot
 }
 
 func (s *Server) handleIPXERoutes(w http.ResponseWriter, r *http.Request) {
+	log.Printf("got request at: %s", r.URL.Path)
 	path := strings.TrimPrefix(r.URL.Path, "/_ipxe/")
 
 	// Handle image serving
@@ -245,6 +246,7 @@ func (s *Server) handleImageServe(w http.ResponseWriter, r *http.Request, filena
 		return
 	}
 
+	log.Printf("opening image: %s", filename)
 	file, err := os.Open(path)
 	if err != nil {
 		http.Error(w, "Image not found", http.StatusNotFound)
@@ -253,7 +255,10 @@ func (s *Server) handleImageServe(w http.ResponseWriter, r *http.Request, filena
 	defer file.Close()
 
 	w.Header().Set("Content-Type", "application/octet-stream")
+	log.Printf("started streaming image: %s", filename)
+	// TODO(jroll) this is slow af, why
 	io.Copy(w, file)
+	log.Printf("completed image request: %s", filename)
 }
 
 func (s *Server) handleIgnitionFile(w http.ResponseWriter, r *http.Request, macAddress string) {
