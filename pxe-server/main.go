@@ -14,6 +14,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -254,9 +255,20 @@ func (s *Server) handleImageServe(w http.ResponseWriter, r *http.Request, filena
 	}
 	defer file.Close()
 
+	fi, err := os.Stat(path)
+	if err != nil {
+		http.Error(w, "Image not found", http.StatusNotFound)
+		return
+	}
+
+	if fi.Size() >= 0 {
+		w.Header().Set("Content-Length", strconv.FormatInt(fi.Size(), 10))
+	} else {
+		log.Printf("Unknown file size for image")
+	}
 	w.Header().Set("Content-Type", "application/octet-stream")
+
 	log.Printf("started streaming image: %s", filename)
-	// TODO(jroll) this is slow af, why
 	io.Copy(w, file)
 	log.Printf("completed image request: %s", filename)
 }
